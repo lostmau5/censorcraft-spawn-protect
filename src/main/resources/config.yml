@@ -1,0 +1,135 @@
+# CensorCraft for Paper (port of the Forge mod, server-side transcription)
+# Requires the Simple Voice Chat plugin on the server and the voice chat mod on clients.
+
+enabled: true
+
+transcription:
+  # Whisper model name (https://github.com/ggml-org/whisper.cpp/blob/master/models/README.md).
+  # Downloaded automatically into plugins/CensorCraft/models/ on first start.
+  model: base.en
+  language: en
+  # Worker threads transcribing audio at the same time (each uses `whisper_threads` CPU threads)
+  workers: 2
+  whisper_threads: 2
+  # A speech chunk is sent to Whisper once it reaches this many seconds...
+  chunk_seconds: 3.0
+  # ...or when a player has been silent for this long (ms)
+  silence_flush_ms: 600
+  # Seconds of the previous chunk re-sent with the next one so words on the boundary aren't lost
+  overlap_seconds: 0.5
+  # Whisper's built-in voice activity detection (trims silence / noise before transcribing)
+  vad:
+    enabled: true
+    threshold: 0.5
+    min_speech_duration_ms: 250
+    min_silence_duration_ms: 100
+    max_speech_duration_s: 30.0
+    speech_pad_ms: 30
+    samples_overlap: 0.1
+  # Log every transcription to console (handy while tuning)
+  log_transcriptions: true
+
+# Defaults for every punishment. Any key here can be overridden inside a punishment entry.
+global:
+  taboos: [boom]
+  chat_taboos: true        # announce what the player said in chat when punished
+  isolate_words: true      # whole words only ("art" won't trigger on "start")
+  monitor_chat: true       # also punish taboos typed in text chat
+  punish_everyone: false   # punish all online players instead of just the speaker
+  punishment_cooldown: 0.0 # seconds before the same player can be punished again
+
+# Each entry is one punishment. You can list several of the same type.
+# types: kill, ignite, lightning, explosion, teleport, commands, mob_effects, entities, dimension, delete, kick
+punishments:
+  - type: lightning
+    enabled: true
+    strikes: 1
+
+  - type: explosion
+    enabled: false
+    explosion_radius: 5.0
+    create_fires: true
+    explosion_griefing: true
+
+  - type: kill
+    enabled: false
+    ignore_totem: false
+
+  - type: ignite
+    enabled: false
+    ignite_seconds: 5.0
+
+  - type: teleport
+    enabled: false
+    coords: false        # true = absolute coordinates, false = offset from current position
+    x_coord: 0.0
+    y_coord: 50.0
+    z_coord: 0.0
+
+  - type: commands
+    enabled: false
+    # Run from the console as: execute as <player> at <player> run <command>
+    commands:
+      - "setblock ~ ~ ~ minecraft:lava"
+
+  - type: mob_effects
+    enabled: false
+    effects: [blindness, slowness]   # vanilla effect ids, case-insensitive
+    duration: 300                    # ticks
+    amplifier: 1
+
+  - type: entities
+    enabled: false
+    entities: [warden, skeleton]     # vanilla entity ids, duplicates allowed
+    quantity: 1
+
+  - type: dimension
+    enabled: false
+    dimension: NETHER                # OVERWORLD, NETHER, END, RANDOM
+    safe_teleport: true
+    avoid_nether_roof: true
+    summon_dirt_block: true
+    enable_fallback: true
+    fallback: RANDOM
+
+  # Say a block's name and nearby blocks with that name are deleted. Ignores `taboos`.
+  - type: delete
+    enabled: false
+    radius: 5
+    cubic: true
+    exact_match: true                # must say "grass block" rather than "grass"
+    block_name_contains: [coral, door, log]
+
+  # Say a block word and every matching block in your chunk is deleted.
+  #   match_mode: words  -> "grass" removes grass block, short grass, tall grass; "iron" removes iron ore, iron block...
+  #   match_mode: exact  -> you must say the full name ("grass block")
+  # Plurals work ("logs"), and a few close synonyms are built in (wood = logs/planks, rock = stone types, soil = dirt types).
+  # Whisper mishearings like "tough" (tuff) and split words like "deep slate" are handled too.
+  # aliases: (optional)
+  #   aliases: broad   -> also a huge list of everyday words (house, cave, water, magic, ...)
+  #   aliases: none    -> nothing extra, just the words in block names
+  #   or your own:  aliases: {plant: [grass, fern, vine]}   (a leading ^ on a fragment means whole word only)
+  # ignore_words: [red, dark] stops block-name words from triggering on their own.
+  # scope: chunk   -> chunk_radius 0 = just your chunk, 1 = 3x3 chunks around you ... up to 32. (default)
+  # scope: loaded  -> every chunk currently loaded in the world (roughly everything near online players).
+  # scope: world   -> every EXPLORED chunk within world_radius_chunks of the speaker (default 128 = about 2000 blocks),
+  #                   nearest first, loaded from disk a few at a time. Never generates new terrain. Slow on big worlds:
+  #                   progress is logged to the console every 10 seconds.
+  # Deletions cannot be undone. Make a backup first, and use /censorcraft stop to cancel a deletion that is still running.
+  # Ignores `taboos`.
+  # protect_spawn_radius: blocks around the world spawn point that are never deleted, at every height, so players
+  # always have ground to spawn on (default 32, 0 = no protection). Also applies to the `delete` punishment above.
+  - type: delete_chunk
+    enabled: false
+    protect_spawn_radius: 32
+    match_mode: words
+    scope: chunk
+    chunk_radius: 0
+    # world_radius_chunks: 128
+    punishment_cooldown: 3.0
+
+  # Replacement for the Forge mod's client-side "crash" punishment (a server can't close a client).
+  - type: kick
+    enabled: false
+    delay_seconds: 0
+    message: "You said a forbidden word."

@@ -1,0 +1,17 @@
+name: CensorCraft
+version: '${version}'
+main: com.censorcraft.paper.CensorCraftPlugin
+api-version: '1.21'
+description: Punishes players for speaking (or typing) forbidden words. Paper port of the CensorCraft Forge mod.
+depend: [voicechat]
+commands:
+  censorcraft:
+    description: Manage CensorCraft
+    usage: /censorcraft <enable|disable|reload|status|simulate|stop>
+    permission: censorcraft.admin
+permissions:
+  censorcraft.admin:
+    default: op
+  censorcraft.exempt:
+    description: Players with this permission are never punished
+    default: false

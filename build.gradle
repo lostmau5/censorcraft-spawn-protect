@@ -1,0 +1,35 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '8.3.5'
+}
+
+group = 'com.censorcraft.paper'
+version = '1.0.0'
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+    maven { url = 'https://maven.maxhenkel.de/repository/public' }
+}
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT'
+    // Simple Voice Chat API (the server plugin provides it at runtime)
+    compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.5.0'
+    // Same whisper.cpp JNI fork CensorCraft itself uses (bundles natives)
+    implementation 'io.github.freshsupasulley:whisper-jni:0.5.5'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('plugin.yml') { expand(version: project.version) }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+shadowJar { archiveClassifier = '' }
+build.dependsOn shadowJar
