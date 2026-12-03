@@ -51,9 +51,6 @@ final class BlockWords {
         add(m, "skull skulls head heads", "skull|head");
         add(m, "pumpkin pumpkins", "pumpkin|jack o lantern");
         add(m, "bone bones", "bone");
-        add(m, "trial vault vaults chamber chambers", "trial spawner|vault|crafter|copper|tuff");
-        add(m, "ruin ruins ruined ancient old temple pyramid tomb tombs archaeology", "sandstone|mossy|cracked|ancient debris|chiseled|suspicious sand|suspicious gravel|moss|vine|cobweb|deepslate brick|tnt");
-        add(m, "house houses home homes buildings base bases hut cabin shack shelter room rooms apartment", "plank|brick|stairs|slab|door|glass|wall|fence|^bed|chest|crafting table|furnace|torch|lantern|carpet|bookshelf");
         add(m, "door doors gate gates", "door|gate|trapdoor");
         add(m, "window windows glass glasses", "glass|pane");
         add(m, "stair stairs step steps staircase", "stairs|slab");
