@@ -36,7 +36,7 @@ final class BlockWords {
         add(m, "flower flowers", "tulip|poppy|dandelion|orchid|allium|bluet|daisy|cornflower|lily|rose|peony|lilac|torchflower|pitcher|sunflower|petals|blossom|azalea");
         add(m, "bush bushes shrub", "bush|leaves|azalea|dead bush|berry");
         add(m, "mushroom mushrooms fungus fungi shroom shrooms", "mushroom|fungus|shroom|nylium|roots");
-        add(m, "moss mossy", "moss|vine|lichen|azalea|clay");
+        add(m, "moss mossy", "moss|vine|lichen");
         add(m, "bamboo", "bamboo|scaffolding");
         add(m, "snow", "snow|powder snow");
         add(m, "sand", "sand|suspicious sand");
